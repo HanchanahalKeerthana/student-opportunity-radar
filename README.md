@@ -73,27 +73,30 @@ The HTTP Request Tool uses response optimisation to extract the opportunity list
 
 ### 1. Automated Notification Workflow
 
-<img width="1912" height="902" alt="image" src="https://github.com/user-attachments/assets/8d28e955-7702-4ee5-ac8d-d3c091139a89" />
+<img width="1912" height="902" alt="Screenshot 2026-11-29 155708" src="https://github.com/user-attachments/assets/f128e230-dcc3-46ae-8141-ddcd94ecda9e" />
+
 
 
 ### 2. AI Chat Workflow
 
-<img width="1917" height="897" alt="image" src="https://github.com/user-attachments/assets/eb10794a-104f-4bf7-8370-f2e60e615988" />
+<img width="1917" height="897" alt="Screenshot 2026-11-29 155825" src="https://github.com/user-attachments/assets/9476f1ea-4fb7-4e04-8d38-823dfedd8bbb" />
 
 
 ### 3. Telegram Opportunity Notification
 
-<img width="972" height="225" alt="image" src="https://github.com/user-attachments/assets/f19c29f2-c26a-4828-8239-0dc6a4f1b808" />
+<img width="972" height="225" alt="Screenshot 2026-11-29 160042" src="https://github.com/user-attachments/assets/a8c55526-f0d6-4cc0-8e6a-e3bd4d0addb7" />
+
 
 
 ### 4. AI-powered Telegram Conversation
 
-<img width="940" height="360" alt="image" src="https://github.com/user-attachments/assets/d9be36d5-eee2-4a0a-b761-e15c1ad713c3" />
+<img width="940" height="360" alt="Screenshot 2026-11-29 160153" src="https://github.com/user-attachments/assets/1faa2d12-6bab-4b83-8981-025a4ae662c6" />
 
 
 ### 5. Opportunity Search Results
 
-<img width="1010" height="872" alt="image" src="https://github.com/user-attachments/assets/179e0212-e55b-4b62-9ece-cbb62fd767b1" />
+<img width="1010" height="872" alt="Screenshot 2026-11-29 160241" src="https://github.com/user-attachments/assets/23a58d98-7768-41cb-b2fc-95a0c97522e4" />
+
 
 
 ## Project Status
