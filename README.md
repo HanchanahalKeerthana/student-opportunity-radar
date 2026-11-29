@@ -115,6 +115,14 @@ The project is currently running through a local n8n environment. A continuously
 - Improve opportunity ranking and personalisation.
 - Deploy the workflows in a continuously available environment.
 
+## Demo Video
+
+Watch the project demonstration to see Student Opportunity Radar in action.
+
+[![Student Opportunity Radar Demo](https://img.youtube.com/vi/hYcZN607QqI/hqdefault.jpg)](https://youtu.be/hYcZN607QqI)
+
+[Watch the Demo on YouTube](https://youtu.be/hYcZN607QqI)
+
 ## Security
 
 API keys, Telegram bot tokens and other credentials are maintained separately and must not be committed to this repository.
