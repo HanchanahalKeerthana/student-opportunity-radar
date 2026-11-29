@@ -1,0 +1,369 @@
+{
+  "name": "Student Opportunity Radar",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8f9d6a8b-cbb0-4fdb-9dff-bb808f1ee457",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://brabble.ai/api/listings?hub=hackathons&limit=200",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "YOUR_BRABBLE_API_KEY"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "offset",
+                    "value": "={{ $response.body.offset + $response.body.limit }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.offset + $response.body.count >= $response.body.total }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ab8c8ad8-1657-440c-8049-5dad542c51c2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "de2d03a1-8fc3-4356-9d24-8c982809a20b",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        560,
+        0
+      ],
+      "id": "4ca6d0b7-9b74-4d3f-8cd3-11649dc7f5ab",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        736,
+        0
+      ],
+      "id": "8ffd4f63-900b-406d-8bbb-d74f305c089e",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "chatId": "1660402164",
+        "text": "={{ $(\"Code in JavaScript\").first().json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        160
+      ],
+      "id": "5cd4321c-8b77-4efa-9b45-3aadf34e9cb2",
+      "name": "Send a text message",
+      "webhookId": "0c03b804-7afd-4bec-9dd0-be08ac2aa360",
+      "credentials": {
+        "telegramApi": {
+          "id": "4ZJXfian2rwHqsoU",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst opportunities = $input.all().map(item => item.json);\n\nconst messages = opportunities.map((op, index) => {\n  const details = [\n    op.organiser,\n    op.mode,\n    op.city\n  ].filter(Boolean).join(\" | \");\n\n  const deadline = op.deadline\n    ? new Date(op.deadline).toLocaleDateString(\"en-IN\", {\n        day: \"numeric\",\n        month: \"short\",\n        year: \"numeric\",\n        timeZone: \"Asia/Kolkata\"\n      })\n    : \"Not specified\";\n\n  return `${index + 1}. ${op.title || \"Untitled\"}\n${details}\nDeadline: ${deadline}\n${op.url || \"\"}`;\n});\n\nlet text = `🎯 Student Opportunity Radar\n\nFound ${opportunities.length} opportunities!\n\n`;\n\nlet included = 0;\n\nfor (const message of messages) {\n  if (text.length + message.length + 2 > 3900) break;\n\n  text += message + \"\\n\\n\";\n  included++;\n}\n\nif (included < opportunities.length) {\n  text += `And ${opportunities.length - included} more opportunities were omitted due to Telegram's message length limit.`;\n}\n\nreturn [{ json: { text } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        256
+      ],
+      "id": "89dca7c7-5c2a-4ce4-8ddc-2978f7314603",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = $input.all();\n\nconst allListings = pages.flatMap(\n  page => page.json.listings || []\n);\n\nreturn allListings.map(listing => ({\n  json: listing\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        224
+      ],
+      "id": "ae597e37-9a72-4215-8479-0bf607bc84c6",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "notified_hackathons",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "hackathon_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        864,
+        192
+      ],
+      "id": "ec69a433-ef59-4272-88eb-594492d70f73",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "mFJoyVRzyRkHLlyC",
+          "mode": "list",
+          "cachedResultName": "notified_hackathons",
+          "cachedResultUrl": "/projects/yJXbB0dd4GEoZngm/datatables/mFJoyVRzyRkHLlyC"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "hackathon_id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "hackathon_id"
+          ],
+          "schema": [
+            {
+              "id": "hackathon_id",
+              "displayName": "hackathon_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        64
+      ],
+      "id": "3a5d5fd0-c284-4376-9d07-e23534c71b3e",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1408,
+        160
+      ],
+      "id": "aa8cc1e4-7de5-4b5b-8cd3-88e88e23f99b",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3e9fd9aa-e38d-4f92-930d-cc88685c42f5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43488fac0b7b35bbad0438dabac3d51ce9fd590a68bcaf89533910d97171b07a"
+  },
+  "nodeGroups": [],
+  "id": "8LhHnhHwhKBZCFcc",
+  "tags": []
+}
